@@ -16,7 +16,15 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $allowedIPs = array_map('trim', explode(',', config('app.debug_allowed_ips', '')));
+        /**
+         * Debugbar is a dev dependency, so a production install (`composer install --no-dev`)
+         * does not have it.
+         */
+        if (! class_exists(Debugbar::class)) {
+            return;
+        }
+
+        $allowedIPs = array_map('trim', explode(',', (string) config('app.debug_allowed_ips', '')));
 
         $allowedIPs = array_filter($allowedIPs);
 
