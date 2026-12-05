@@ -1,0 +1,51 @@
+# --- Secrets & local config (settings come from Render env vars) ---
+.env
+.env.*
+!.env.example
+auth.json
+.mcp.json
+storage/*.key
+
+# --- VCS / editors / agents ---
+.git
+.github
+.idea
+.vscode
+.cursor
+.claude
+.agents
+.agent*
+.opencode
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Dependencies are installed inside the image ---
+vendor
+node_modules
+
+# --- Local runtime state (recreated in the image) ---
+bootstrap/cache/*.php
+public/storage
+public/hot
+storage/logs/*
+storage/debugbar/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/framework/testing/*
+storage/dcc-data
+!storage/**/.gitignore
+
+# --- Tests, docs, other Docker setups ---
+tests
+packages/*/*/tests
+playwright-report
+test-results
+phpunit.xml
+.phpunit.result.cache
+docker/local
+docker/production
+docker-compose*.yml
+*.md
+!LICENSE.md

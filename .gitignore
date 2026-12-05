@@ -3,6 +3,7 @@
 .claude
 .cursor
 .env
+.env.backup-*
 .env.testing
 .idea
 .mcp.json
