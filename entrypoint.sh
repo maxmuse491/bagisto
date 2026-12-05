@@ -120,6 +120,13 @@ else
     log "RUN_MIGRATIONS=false: skipping migrations and setup."
 fi
 
+# Bagisto API (mobile app): customer and admin API tokens are signed with an
+# ES256 key pair. Create it when missing. Keys kept in the container are
+# lost on redeploy (customers then log in again); set
+# BAGISTO_API_JWT_PRIVATE_KEY in Render to keep them across deploys.
+log "Checking API signing keys..."
+php artisan bagisto-api:jwt-keys --no-interaction >/dev/null || log "WARNING: could not create API signing keys."
+
 # public/storage -> storage/app/public (also made at build time; --force
 # keeps it correct if a Render Disk is mounted over storage/app/public).
 log "Linking storage..."
@@ -133,6 +140,9 @@ if ! php artisan optimize --no-interaction; then
     log "WARNING: 'artisan optimize' failed; continuing without caches."
     php artisan optimize:clear --no-interaction >/dev/null 2>&1 || true
 fi
+
+log "Warming the API metadata cache..."
+php artisan bagisto-api-platform:warm-cache --no-interaction >/dev/null || log "WARNING: API cache warm-up failed; the first API request will be slower."
 
 fix_permissions
 

@@ -120,6 +120,9 @@ RUN : > .env \
     && rm -f bootstrap/cache/*.php public/storage \
     && composer dump-autoload --optimize --no-dev \
     && php artisan storage:link \
+    && mkdir -p public/vendor \
+    && cp -r vendor/api-platform/laravel/public public/vendor/api-platform \
+    && php artisan vendor:publish --tag=bagistoapi-assets --force --no-interaction \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwX storage bootstrap/cache
 
