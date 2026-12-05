@@ -109,6 +109,9 @@ RUN composer install \
 # ---------------------------------------------------------------------------
 COPY . .
 
+# No artisan in this step: the API Platform provider reads the database
+# schema when the app boots, and there is no database at build time.
+# Package discovery and storage:link run in entrypoint.sh instead.
 RUN : > .env \
     && mkdir -p \
         storage/app/public \
@@ -118,11 +121,14 @@ RUN : > .env \
         storage/logs \
         bootstrap/cache \
     && rm -f bootstrap/cache/*.php public/storage \
-    && composer dump-autoload --optimize --no-dev \
-    && php artisan storage:link \
-    && mkdir -p public/vendor \
+    && composer dump-autoload --optimize --no-dev --no-scripts \
+    && mkdir -p public/vendor/bagisto-api public/themes/admin/default/assets \
     && cp -r vendor/api-platform/laravel/public public/vendor/api-platform \
-    && php artisan vendor:publish --tag=bagistoapi-assets --force --no-interaction \
+    && cp -r vendor/bagisto/bagisto-api/src/Resources/assets/. public/themes/admin/default/assets/ \
+    && cp -r vendor/bagisto/bagisto-api/src/Resources/assets/css \
+             vendor/bagisto/bagisto-api/src/Resources/assets/js \
+             vendor/bagisto/bagisto-api/src/Resources/assets/images \
+             public/vendor/bagisto-api/ \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R ug+rwX storage bootstrap/cache
 

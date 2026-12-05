@@ -95,6 +95,8 @@ for i in $(seq 1 "$DB_WAIT_SECONDS"); do
 
     if php docker/render/setup.php ping 2>"$ping_stderr"; then
         log "Database is reachable."
+        # Skipped at build time (the app needs the database to boot).
+        php artisan package:discover --no-interaction >/dev/null || log "WARNING: package:discover failed."
         break
     fi
 
