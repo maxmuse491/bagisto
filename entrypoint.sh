@@ -71,6 +71,14 @@ fi
 
 [ -n "${MYSQL_ATTR_SSL_CA:-}" ] && log "MySQL SSL CA: $MYSQL_ATTR_SSL_CA"
 
+# Aiven MySQL turns on sql_require_primary_key, which some Bagisto
+# migrations (e.g. admin_password_resets) do not satisfy. Switch it off for
+# the app's own sessions unless MYSQL_ATTR_INIT_COMMAND is already given.
+if [ -z "${MYSQL_ATTR_INIT_COMMAND:-}" ] && [[ "${DB_HOST:-}${DB_URL:-}" == *aivencloud.com* ]]; then
+    export MYSQL_ATTR_INIT_COMMAND="SET SESSION sql_require_primary_key=0"
+    log "Aiven MySQL: sql_require_primary_key disabled for app sessions."
+fi
+
 # ---------------------------------------------------------------------------
 # 2. Wait for the database
 # ---------------------------------------------------------------------------

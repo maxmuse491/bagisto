@@ -61,6 +61,11 @@ return [
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 (defined('Pdo\Mysql::ATTR_SSL_CA') ? Mysql::ATTR_SSL_CA : PDO::MYSQL_ATTR_SSL_CA) => env('MYSQL_ATTR_SSL_CA'),
+                /**
+                 * SQL run on every new connection, e.g. `SET SESSION sql_require_primary_key=0` for
+                 * managed MySQL (Aiven) that requires primary keys, which some tables do not have.
+                 */
+                (defined('Pdo\Mysql::ATTR_INIT_COMMAND') ? Mysql::ATTR_INIT_COMMAND : PDO::MYSQL_ATTR_INIT_COMMAND) => env('MYSQL_ATTR_INIT_COMMAND'),
             ]) : [],
         ],
 
