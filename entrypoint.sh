@@ -51,13 +51,41 @@ php artisan optimize:clear --no-interaction >/dev/null 2>&1 || true
 
 log "Database: ${DB_CONNECTION:-mysql} at ${DB_HOST:-<DB_URL>}:${DB_PORT:-default}"
 
+# MySQL SSL CA. A path that does not exist in the container (for example a
+# Windows path copied from a local .env) makes every connection fail with
+# "Cannot connect to MySQL using SSL", so fall back to the CA bundled in the
+# image at storage/certs/aiven-ca.pem.
+BUNDLED_CA="$APP_DIR/storage/certs/aiven-ca.pem"
+
+if [ -n "${MYSQL_ATTR_SSL_CA:-}" ] && [ ! -f "$MYSQL_ATTR_SSL_CA" ]; then
+    if [ -f "$BUNDLED_CA" ]; then
+        log "WARNING: MYSQL_ATTR_SSL_CA points to a missing file ($MYSQL_ATTR_SSL_CA); using $BUNDLED_CA instead."
+        export MYSQL_ATTR_SSL_CA="$BUNDLED_CA"
+    else
+        log "ERROR: MYSQL_ATTR_SSL_CA points to a missing file ($MYSQL_ATTR_SSL_CA)."
+        exit 1
+    fi
+elif [ -z "${MYSQL_ATTR_SSL_CA:-}" ] && [ -f "$BUNDLED_CA" ] && [ "${DB_CONNECTION:-mysql}" = "mysql" ]; then
+    export MYSQL_ATTR_SSL_CA="$BUNDLED_CA"
+fi
+
+[ -n "${MYSQL_ATTR_SSL_CA:-}" ] && log "MySQL SSL CA: $MYSQL_ATTR_SSL_CA"
+
 # ---------------------------------------------------------------------------
 # 2. Wait for the database
 # ---------------------------------------------------------------------------
 DB_WAIT_SECONDS="${DB_WAIT_SECONDS:-60}"
 
 for i in $(seq 1 "$DB_WAIT_SECONDS"); do
-    if php docker/render/setup.php ping 2>/dev/null; then
+    # Show the first failure right away so a config error is visible
+    # without waiting out the whole timeout.
+    if [ "$i" -eq 1 ]; then
+        ping_stderr=/dev/stderr
+    else
+        ping_stderr=/dev/null
+    fi
+
+    if php docker/render/setup.php ping 2>"$ping_stderr"; then
         log "Database is reachable."
         break
     fi
